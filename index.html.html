@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Authorization for Release / Exchange of Information — Comprehensive Psychiatric Services</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --teal-600: #0F6E56; --teal-800: #085041;
+    --gray-200: #B4B2A9; --gray-600: #5F5E5A; --gray-900: #2C2C2A;
+    --bg: #F7F6F2; --surface: #FFFFFF; --border: #D3D1C7;
+    --accent: #0F6E56; --accent-light: #E1F5EE;
+    --amber: #B45309; --amber-light: #FEF3C7; --amber-border: #FCD34D;
+    --indigo: #4338CA; --indigo-light: #EEF2FF; --indigo-border: #A5B4FC;
+    --red: #E24B4A; --red-light: #fff8f8;
+  }
+  body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--gray-900); font-size:15px; line-height:1.6; padding:2rem 1rem 4rem; }
+  .wrapper { max-width:780px; margin:0 auto; }
+
+  header { text-align:center; margin-bottom:2rem; padding-bottom:2rem; border-bottom:1.5px solid var(--teal-600); }
+  .practice-name { font-family:'DM Serif Display',serif; font-size:1.5rem; font-weight:400; color:var(--gray-900); margin-bottom:4px; }
+  .practice-sub { font-size:13px; color:var(--gray-600); font-weight:300; margin-bottom:1.5rem; }
+  .form-title { font-family:'DM Serif Display',serif; font-size:1.9rem; font-weight:400; color:var(--gray-900); line-height:1.2; margin-bottom:.4rem; }
+  header .note { font-size:13px; color:var(--gray-600); font-weight:300; }
+
+  /* ── Track selector ── */
+  .track-selector { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:1.5rem 2rem; margin-bottom:1.25rem; }
+  .track-selector-title { font-family:'DM Serif Display',serif; font-size:1.15rem; font-weight:400; color:var(--gray-900); margin-bottom:.25rem; }
+  .track-selector-sub { font-size:13px; color:var(--gray-600); margin-bottom:1rem; line-height:1.55; }
+  .track-cards { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+  @media(max-width:560px){ .track-cards { grid-template-columns:1fr; } }
+  .track-card { border:1.5px solid var(--border); border-radius:10px; padding:14px 15px; cursor:pointer; transition:all .15s; }
+  .track-card:hover { border-color:var(--accent); background:var(--accent-light); }
+  .track-card input[type="radio"] { display:none; }
+  .track-card-icon { font-size:20px; margin-bottom:6px; }
+  .track-card-title { font-size:13px; font-weight:500; color:var(--gray-900); margin-bottom:4px; line-height:1.3; }
+  .track-card-hint { font-size:11.5px; color:var(--gray-600); line-height:1.45; }
+  .track-card-pill { display:inline-block; font-size:10px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; border-radius:20px; padding:2px 9px; margin-top:7px; background:var(--border); color:var(--gray-600); }
+  .track-card.sel-clinical { border-color:var(--accent); background:var(--accent-light); }
+  .track-card.sel-clinical .track-card-pill { background:var(--accent); color:#fff; }
+  .track-card.sel-personal { border-color:var(--amber-border); background:var(--amber-light); }
+  .track-card.sel-personal .track-card-pill { background:var(--amber); color:#fff; }
+  .track-card.sel-both { border-color:var(--indigo-border); background:var(--indigo-light); }
+  .track-card.sel-both .track-card-pill { background:var(--indigo); color:#fff; }
+
+  /* ── Sections ── */
+  .section { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:1.75rem 2rem; margin-bottom:1.25rem; }
+  .section-label { font-size:11px; font-weight:500; letter-spacing:.1em; text-transform:uppercase; color:var(--accent); margin-bottom:.4rem; }
+  .section-title { font-family:'DM Serif Display',serif; font-size:1.2rem; font-weight:400; color:var(--gray-900); margin-bottom:1.25rem; padding-bottom:.75rem; border-bottom:1px solid var(--border); }
+  .section.collateral { border-color:var(--amber-border); }
+  .section.collateral .section-label { color:var(--amber); }
+  .section.collateral .section-title { border-color:var(--amber-border); }
+
+  .section-bridge { display:flex; align-items:center; gap:12px; margin:-.1rem 0 1rem; }
+  .section-bridge-line { flex:1; height:1px; background:var(--border); }
+  .section-bridge-pill { font-size:11.5px; font-weight:500; color:var(--gray-600); white-space:nowrap; padding:4px 13px; background:var(--bg); border:1px solid var(--border); border-radius:20px; }
+
+  .prefilled-box { background:var(--accent-light); border:1px solid #9FE1CB; border-radius:8px; padding:12px 16px; font-size:14px; color:var(--teal-800); line-height:1.7; }
+  .prefilled-box strong { font-weight:500; }
+
+  label { display:block; font-size:13px; font-weight:500; color:var(--gray-600); margin-bottom:5px; margin-top:1rem; }
+  label:first-of-type { margin-top:0; }
+  input[type="text"], input[type="date"], input[type="tel"], input[type="email"], textarea {
+    width:100%; padding:10px 14px; border:1px solid var(--border); border-radius:8px;
+    font-family:'DM Sans',sans-serif; font-size:14px; color:var(--gray-900);
+    background:#FAFAF8; outline:none; transition:border-color .15s;
+  }
+  input:focus, textarea:focus { border-color:var(--accent); background:#fff; }
+  textarea { resize:vertical; min-height:80px; }
+  .opt { font-weight:300; }
+
+  .field-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+  @media(max-width:540px){ .field-row { grid-template-columns:1fr; } }
+
+  /* Check items */
+  .check-group { display:flex; flex-direction:column; gap:10px; margin-top:.5rem; }
+  .check-item { display:flex; align-items:flex-start; gap:12px; padding:12px 14px; border:1px solid var(--border); border-radius:8px; cursor:pointer; transition:background .12s,border-color .12s; }
+  .check-item:hover, .check-item.selected { background:var(--accent-light); border-color:var(--accent); }
+  .check-item.amber:hover, .check-item.amber.selected { background:var(--amber-light); border-color:var(--amber-border); }
+  .check-item input { width:17px; height:17px; accent-color:var(--accent); margin-top:2px; flex-shrink:0; cursor:pointer; }
+  .check-item.amber input { accent-color:var(--amber); }
+  .check-item span { font-size:14px; color:var(--gray-900); line-height:1.5; cursor:pointer; }
+
+  /* Auth type cards */
+  .two-col-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:.5rem; }
+  @media(max-width:500px){ .two-col-grid { grid-template-columns:1fr; } }
+  .auth-card { border:1px solid var(--border); border-radius:10px; padding:16px; cursor:pointer; transition:background .12s,border-color .12s; }
+  .auth-card:hover, .auth-card.selected { background:var(--accent-light); border-color:var(--accent); }
+  .auth-card input[type="radio"] { display:none; }
+  .auth-card-title { font-size:14px; font-weight:500; color:var(--gray-900); margin-bottom:5px; }
+  .auth-card-desc { font-size:12px; color:var(--gray-600); line-height:1.55; }
+
+  /* Collateral role cards */
+  .role-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:.5rem; }
+  @media(max-width:560px){ .role-grid { grid-template-columns:1fr 1fr; } }
+  .role-card { border:1px solid var(--border); border-radius:10px; padding:12px 14px; cursor:pointer; transition:background .12s,border-color .12s; }
+  .role-card:hover, .role-card.selected { background:var(--amber-light); border-color:var(--amber-border); }
+  .role-card input[type="radio"] { display:none; }
+  .role-card-icon { font-size:18px; margin-bottom:5px; }
+  .role-card-title { font-size:13px; font-weight:500; color:var(--gray-900); }
+
+  /* Collateral auth scope 2×2 */
+  .scope-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:.5rem; }
+  @media(max-width:480px){ .scope-grid { grid-template-columns:1fr; } }
+  .scope-card { border:1px solid var(--border); border-radius:10px; padding:14px; cursor:pointer; transition:background .12s,border-color .12s; }
+  .scope-card:hover, .scope-card.selected { background:var(--amber-light); border-color:var(--amber-border); }
+  .scope-card input[type="radio"] { display:none; }
+  .scope-card-title { font-size:13px; font-weight:500; color:var(--gray-900); margin-bottom:4px; }
+  .scope-card-desc { font-size:11.5px; color:var(--gray-600); line-height:1.5; }
+
+  .divider-or { text-align:center; font-size:12px; font-weight:500; color:var(--gray-200); letter-spacing:.08em; margin:.5rem 0; position:relative; }
+  .divider-or::before,.divider-or::after { content:''; position:absolute; top:50%; width:44%; height:1px; background:var(--border); }
+  .divider-or::before { left:0; } .divider-or::after { right:0; }
+
+  /* Signature */
+  .sig-area { border:1px dashed var(--border); border-radius:10px; background:#FAFAF8; display:flex; flex-direction:column; align-items:center; padding:.5rem; margin-top:.5rem; }
+  .sig-area canvas { border-radius:8px; cursor:crosshair; display:block; width:100%; height:150px; touch-action:none; }
+  .sig-hint { font-size:12px; color:var(--gray-200); margin-top:6px; font-style:italic; }
+  .sig-controls { display:flex; gap:8px; margin-top:8px; justify-content:flex-end; width:100%; }
+  .btn-clear { font-family:'DM Sans',sans-serif; font-size:13px; font-weight:500; color:var(--gray-600); background:transparent; border:1px solid var(--border); border-radius:6px; padding:6px 14px; cursor:pointer; }
+  .btn-clear:hover { background:var(--bg); }
+
+  .notice-box { border-left:3px solid var(--accent); border-radius:0 8px 8px 0; padding:14px 16px; margin-top:1.25rem; font-size:13px; line-height:1.6; background:var(--accent-light); color:var(--teal-800); }
+  .notice-box.amber { background:var(--amber-light); border-left-color:var(--amber); color:var(--amber); }
+  .notice-box ul { margin-left:1.2rem; margin-top:6px; }
+  .notice-box li { margin-bottom:5px; }
+
+  .guardian-section { margin-top:1.5rem; padding-top:1.25rem; border-top:1px dashed var(--border); }
+  .guardian-toggle { display:flex; align-items:center; gap:10px; cursor:pointer; font-size:14px; color:var(--gray-600); }
+  .guardian-toggle input[type="checkbox"] { width:16px; height:16px; accent-color:var(--accent); cursor:pointer; }
+  #guardian-fields { display:none; margin-top:1rem; }
+  #guardian-fields.visible { display:block; }
+
+  /* Collateral optional toggle */
+  .collateral-toggle-row { display:flex; align-items:center; gap:12px; padding:13px 16px; border:1px solid var(--amber-border); border-radius:10px; cursor:pointer; background:var(--amber-light); margin-bottom:1rem; }
+  .collateral-toggle-row input[type="checkbox"] { width:17px; height:17px; accent-color:var(--amber); flex-shrink:0; cursor:pointer; }
+  .ctrow-text strong { font-size:14px; font-weight:500; color:var(--gray-900); display:block; }
+  .ctrow-text small { font-size:12px; color:var(--amber); }
+  #collateral-fields { display:none; }
+  #collateral-fields.visible { display:block; }
+
+  /* Submit */
+  .submit-row { display:flex; flex-direction:column; align-items:center; gap:1rem; margin-top:2rem; }
+  .btn-submit { font-family:'DM Sans',sans-serif; font-size:15px; font-weight:500; color:#fff; background:var(--accent); border:none; border-radius:10px; padding:14px 48px; cursor:pointer; transition:background .15s,transform .1s; width:100%; max-width:340px; }
+  .btn-submit:hover { background:var(--teal-800); }
+  .btn-submit:active { transform:scale(.98); }
+  .btn-submit:disabled { opacity:.6; cursor:not-allowed; }
+  .btn-print { font-family:'DM Sans',sans-serif; font-size:13px; color:var(--gray-600); background:transparent; border:1px solid var(--border); border-radius:8px; padding:10px 32px; cursor:pointer; }
+  .btn-print:hover { background:var(--bg); }
+
+  /* ── Final step ── */
+  .final-step { display:none; background:var(--surface); border:2px solid var(--amber-border); border-radius:12px; padding:1.75rem 2rem; margin-top:1.5rem; }
+  .final-step-header { display:flex; align-items:center; gap:12px; margin-bottom:1rem; }
+  .final-step-icon { width:44px; height:44px; border-radius:50%; background:var(--amber-light); color:var(--amber); font-size:22px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .final-step-header h2 { font-family:'DM Serif Display',serif; font-size:1.25rem; font-weight:400; color:var(--gray-900); }
+  .final-step-header p { font-size:13px; color:var(--gray-600); margin-top:2px; }
+  .final-alert { background:#FFF7ED; border:1px solid var(--amber-border); border-radius:10px; padding:14px 16px; margin-bottom:1.25rem; font-size:14px; color:#92400E; line-height:1.6; }
+  .final-alert strong { display:block; font-size:15px; margin-bottom:4px; }
+  .final-options { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media(max-width:500px){ .final-options { grid-template-columns:1fr; } }
+  .final-option { border:2px solid var(--border); border-radius:12px; padding:18px 16px; cursor:pointer; transition:all .15s; background:#FAFAF8; position:relative; }
+  .final-option:hover { border-color:var(--accent); background:var(--accent-light); }
+  .final-option.selected { border-color:var(--accent); background:var(--accent-light); }
+  .final-option input[type="radio"] { position:absolute; top:14px; right:14px; width:18px; height:18px; accent-color:var(--accent); cursor:pointer; }
+  .final-option-icon { font-size:24px; margin-bottom:8px; }
+  .final-option-title { font-size:14px; font-weight:500; color:var(--gray-900); margin-bottom:4px; }
+  .final-option-detail { font-size:12px; color:var(--gray-600); line-height:1.5; }
+  .final-option-detail a { color:var(--accent); text-decoration:none; font-weight:500; word-break:break-all; }
+  .final-option-detail a:hover { text-decoration:underline; }
+  .btn-finish { font-family:'DM Sans',sans-serif; font-size:15px; font-weight:600; color:#fff; background:#9CA3AF; border:none; border-radius:10px; padding:14px; cursor:not-allowed; margin-top:1.25rem; width:100%; transition:background .15s; }
+  .btn-finish.enabled { background:var(--accent); cursor:pointer; }
+  .btn-finish.enabled:hover { background:var(--teal-800); }
+
+  /* Success */
+  .success-msg { display:none; text-align:center; padding:2.5rem 2rem; background:var(--surface); border:1px solid var(--border); border-radius:12px; margin-top:1.5rem; }
+  .success-msg .check-circle { width:56px; height:56px; border-radius:50%; background:var(--accent-light); color:var(--accent); font-size:26px; display:flex; align-items:center; justify-content:center; margin:0 auto 1rem; }
+  .success-msg h2 { font-family:'DM Serif Display',serif; font-weight:400; font-size:1.4rem; margin-bottom:.5rem; }
+  .success-msg p { color:var(--gray-600); font-size:14px; line-height:1.6; }
+  .success-msg .send-reminder { margin-top:1rem; background:var(--accent-light); border-radius:8px; padding:12px 16px; font-size:13px; color:var(--teal-800); }
+
+  /* Validation */
+  .required-star { color:#D85A30; }
+  input.field-error, textarea.field-error { border-color:var(--red) !important; background:var(--red-light); }
+  .group-error { outline:2px solid var(--red); outline-offset:3px; border-radius:10px; }
+  .sig-area.field-error { border-color:var(--red); outline:2px solid var(--red); outline-offset:2px; }
+  .err-msg { display:none; font-size:12px; color:#A32D2D; margin-top:5px; }
+  .err-msg.visible { display:block; }
+
+  /* Error summary banner */
+  .error-banner { display:none; background:#FEF2F2; border:1px solid #FECACA; border-radius:10px; padding:12px 16px; margin-bottom:1.25rem; font-size:13px; color:#991B1B; line-height:1.6; }
+  .error-banner.visible { display:flex; align-items:flex-start; gap:10px; }
+  .error-banner-icon { font-size:16px; flex-shrink:0; margin-top:1px; }
+
+  @media print {
+    body { background:white; padding:0; }
+    .btn-submit,.btn-print,.sig-controls,.submit-row,.track-selector { display:none !important; }
+    .section { border:1px solid #ccc; }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <header>
+    <p class="practice-name">Comprehensive Psychiatric Services</p>
+    <p class="practice-sub">Atef Shaikh, DO &nbsp;&middot;&nbsp; 3100 Oak Road, Suite 270 &nbsp;&middot;&nbsp; Walnut Creek, CA 94596</p>
+    <h1 class="form-title">Authorization for Release / Exchange of Information</h1>
+    <p class="note">Fields marked <span class="required-star">*</span> are required. Only sections relevant to your selection will appear.</p>
+  </header>
+
+  <!-- Error summary banner (shown on failed submit) -->
+  <div class="error-banner" id="error-banner">
+    <span class="error-banner-icon">⚠️</span>
+    <span id="error-banner-text">Some required fields are missing. Please review the highlighted fields below and try again.</span>
+  </div>
+
+  <form id="roi-form" novalidate>
+
+    <!-- Track selector -->
+    <div class="track-selector">
+      <div class="track-selector-title">What are you authorizing today? <span class="required-star">*</span></div>
+      <p class="track-selector-sub">Select one — only the sections that apply to your choice will be shown.</p>
+      <div class="track-cards" id="track-cards">
+        <div class="track-card" id="track-card-clinical" onclick="selectTrack('clinical')">
+          <input type="radio" name="auth-track" value="clinical">
+          <div class="track-card-icon">🏥</div>
+          <div class="track-card-title">Clinical provider or organization</div>
+          <div class="track-card-hint">Release or exchange records with a doctor, clinic, hospital, or other healthcare provider.</div>
+          <span class="track-card-pill">Sections I – V</span>
+        </div>
+        <div class="track-card" id="track-card-personal" onclick="selectTrack('personal')">
+          <input type="radio" name="auth-track" value="personal">
+          <div class="track-card-icon">🤝</div>
+          <div class="track-card-title">Personal contact only</div>
+          <div class="track-card-hint">Authorize communication with a partner, family member, or close friend — no clinical provider involved.</div>
+          <span class="track-card-pill">Section IV-B only</span>
+        </div>
+        <div class="track-card" id="track-card-both" onclick="selectTrack('both')">
+          <input type="radio" name="auth-track" value="both">
+          <div class="track-card-icon">✅</div>
+          <div class="track-card-title">Both</div>
+          <div class="track-card-hint">Authorize a clinical provider <em>and</em> a personal contact in the same submission.</div>
+          <span class="track-card-pill">All sections</span>
+        </div>
+      </div>
+      <div class="err-msg" id="err-track" style="margin-top:.75rem;">Please select what you are authorizing before continuing.</div>
+    </div>
+
+    <!-- Section I -->
+    <div class="section" id="section-i" style="display:none;">
+      <div class="section-label">Section I</div>
+      <div class="section-title">Patient Information</div>
+      <div class="field-row">
+        <div>
+          <label for="patient-name">Patient full name <span class="required-star">*</span></label>
+          <input type="text" id="patient-name" placeholder="First Middle Last">
+          <div class="err-msg" id="err-patient-name">Please enter the patient's full name.</div>
+        </div>
+        <div>
+          <label for="patient-dob">Date of birth <span class="required-star">*</span></label>
+          <input type="date" id="patient-dob">
+          <div class="err-msg" id="err-patient-dob">Please enter the patient's date of birth.</div>
+        </div>
+      </div>
+      <label style="margin-top:1.25rem;">Releasing provider</label>
+      <div class="prefilled-box">
+        <strong>Atef Shaikh, DO</strong><br>
+        Comprehensive Psychiatric Services<br>
+        3100 Oak Road, Suite 270 &nbsp;&middot;&nbsp; Walnut Creek, CA 94596
+      </div>
+      <div id="section-i-clinical" style="display:none;">
+        <label style="margin-top:1.5rem;">Authorization type — for the clinical provider in Section IV <span class="required-star">*</span></label>
+        <p style="font-size:13px;color:var(--gray-600);margin-bottom:.6rem;">Applies to the provider you name in Section IV. To also authorize a personal contact, use Section IV-B.</p>
+        <div class="two-col-grid" id="auth-type-grid">
+          <div class="auth-card" id="card-disclose" onclick="selectAuthType('disclose','card-disclose')">
+            <input type="radio" name="auth-type" value="disclose">
+            <div class="auth-card-title">Disclosure only</div>
+            <div class="auth-card-desc">Atef Shaikh, DO releases records <em>to</em> the provider in Section IV. No information will be received in return.</div>
+          </div>
+          <div class="auth-card" id="card-exchange" onclick="selectAuthType('exchange','card-exchange')">
+            <input type="radio" name="auth-type" value="exchange">
+            <div class="auth-card-title">Exchange of information</div>
+            <div class="auth-card-desc">Atef Shaikh, DO may both release <em>and</em> receive information with the Section IV provider for coordinated care.</div>
+          </div>
+        </div>
+        <div class="err-msg" id="err-auth-type">Please select the type of authorization.</div>
+      </div>
+    </div>
+
+    <!-- Section II -->
+    <div class="section" id="section-ii" style="display:none;">
+      <div class="section-label">Section II</div>
+      <div class="section-title">Health Information to Be Released</div>
+      <p style="font-size:13px;color:var(--gray-600);margin-bottom:1rem;">Select which records Atef Shaikh, DO is authorized to release or discuss:</p>
+      <div class="check-group" id="disclose-scope-group">
+        <label class="check-item">
+          <input type="radio" name="disclose-scope" value="full">
+          <span><strong>Complete psychiatric and medical record</strong> — including diagnoses, progress notes, treatment plans, lab results, medications, and billing records.</span>
+        </label>
+        <div class="divider-or">or</div>
+        <label class="check-item">
+          <input type="radio" name="disclose-scope" value="partial">
+          <span><strong>Specific records only</strong> — complete record <em>except</em> for the items checked below:</span>
+        </label>
+      </div>
+      <div id="exclusions-panel" style="display:none;margin-top:.75rem;padding:1rem 1.25rem;background:var(--bg);border-radius:8px;">
+        <p style="font-size:13px;font-weight:500;color:var(--gray-600);margin-bottom:.75rem;">Exclude the following:</p>
+        <div class="check-group">
+          <label class="check-item"><input type="checkbox" name="exclude" value="psychotherapy_notes"><span>Psychotherapy process notes</span></label>
+          <label class="check-item"><input type="checkbox" name="exclude" value="communicable"><span>Communicable diseases (including HIV/AIDS)</span></label>
+          <label class="check-item"><input type="checkbox" name="exclude" value="substance"><span>Alcohol / substance abuse treatment records</span></label>
+          <label class="check-item"><input type="checkbox" name="exclude" value="genetic"><span>Genetic information</span></label>
+          <label class="check-item"><input type="checkbox" name="exclude" value="other_exclude"><span>Other (specify below)</span></label>
+        </div>
+        <div id="exclude-other-field" style="display:none;margin-top:.75rem;">
+          <label for="exclude-other-text">Specify other exclusions</label>
+          <textarea id="exclude-other-text" placeholder="Describe any additional information to exclude…"></textarea>
+        </div>
+      </div>
+      <div class="err-msg" id="err-disclose-scope">Please select which health information may be released.</div>
+      <label style="margin-top:1.5rem;">Specific date range of records <span class="opt">(optional)</span></label>
+      <div class="field-row">
+        <div><label style="margin-top:0;">From</label><input type="date" id="records-from"></div>
+        <div><label style="margin-top:0;">Through</label><input type="date" id="records-to"></div>
+      </div>
+      <label style="margin-top:1.5rem;">Format of disclosure <span class="required-star">*</span></label>
+      <p style="font-size:13px;color:var(--gray-600);margin-bottom:.6rem;">Select all that apply — you may choose more than one.</p>
+      <div class="check-group" id="disclosure-form-group">
+        <label class="check-item"><input type="checkbox" name="disclosure-form" value="electronic"><span><strong>Electronic</strong> — secure fax, EHR portal, or encrypted email</span></label>
+        <label class="check-item"><input type="checkbox" name="disclosure-form" value="hardcopy"><span><strong>Hard copy / paper</strong> — mailed or handed directly to recipient</span></label>
+        <label class="check-item"><input type="checkbox" name="disclosure-form" value="verbal"><span><strong>Verbal</strong> — telephone consultation or in-person discussion</span></label>
+      </div>
+      <div class="err-msg" id="err-disclosure-form">Please select at least one format for disclosure.</div>
+    </div>
+
+    <!-- Section III -->
+    <div class="section" id="section-iii" style="display:none;">
+      <div class="section-label">Section III</div>
+      <div class="section-title">Purpose of Disclosure or Exchange</div>
+      <p style="font-size:13px;color:var(--gray-600);margin-bottom:1rem;">Select all that apply:</p>
+      <div class="check-group" id="purpose-group">
+        <label class="check-item"><input type="checkbox" name="purpose" value="coordination"><span>Coordination of care / treatment</span></label>
+        <label class="check-item"><input type="checkbox" name="purpose" value="referral"><span>Referral to or from another provider</span></label>
+        <label class="check-item"><input type="checkbox" name="purpose" value="consultation"><span>Clinical consultation between providers</span></label>
+        <label class="check-item"><input type="checkbox" name="purpose" value="medication"><span>Medication management / prescription monitoring</span></label>
+        <label class="check-item"><input type="checkbox" name="purpose" value="legal"><span>Legal / disability evaluation</span></label>
+        <label class="check-item"><input type="checkbox" name="purpose" value="personal"><span>At my request (personal use)</span></label>
+        <label class="check-item"><input type="checkbox" name="purpose" value="other_purpose"><span>Other (specify below)</span></label>
+      </div>
+      <div class="err-msg" id="err-purpose">Please select at least one purpose.</div>
+      <div id="purpose-other-field" style="display:none;margin-top:.75rem;">
+        <label for="purpose-other-text">Specify other purpose</label>
+        <textarea id="purpose-other-text" placeholder="Describe the purpose…"></textarea>
+      </div>
+    </div>
+
+    <!-- Section IV -->
+    <div class="section" id="section-iv" style="display:none;">
+      <div class="section-label">Section IV</div>
+      <div class="section-title">Recipient Provider or Organization</div>
+      <p style="font-size:13px;color:var(--gray-600);margin-bottom:1rem;">Authorize information to be shared with the following provider or organization:</p>
+      <div class="field-row">
+        <div>
+          <label for="recipient-name">Provider / contact name <span class="required-star">*</span></label>
+          <input type="text" id="recipient-name" placeholder="Dr. / full name">
+          <div class="err-msg" id="err-recipient-name">Please enter the recipient's name.</div>
+        </div>
+        <div>
+          <label for="recipient-specialty">Specialty / role <span class="opt">(optional)</span></label>
+          <input type="text" id="recipient-specialty" placeholder="e.g., Primary Care, Neurology">
+        </div>
+      </div>
+      <label for="recipient-org">Organization / practice name <span class="opt">(optional)</span></label>
+      <input type="text" id="recipient-org" placeholder="Hospital, clinic, or practice name">
+      <label for="recipient-addr">Address <span class="required-star">*</span></label>
+      <input type="text" id="recipient-addr" placeholder="Street, City, State, ZIP">
+      <div class="err-msg" id="err-recipient-addr">Please enter the recipient's address.</div>
+      <div class="field-row" style="margin-top:0;">
+        <div><label for="recipient-phone">Phone <span class="opt">(optional)</span></label><input type="tel" id="recipient-phone" placeholder="(xxx) xxx-xxxx"></div>
+        <div><label for="recipient-fax">Fax <span class="opt">(optional)</span></label><input type="tel" id="recipient-fax" placeholder="(xxx) xxx-xxxx"></div>
+      </div>
+      <div class="notice-box">The individual(s) or organization(s) listed above may not be covered by all state or federal privacy and security rules, and may be permitted to further share the information provided to them.</div>
+    </div>
+
+    <!-- Bridge -->
+    <div class="section-bridge" id="section-bridge" style="display:none;">
+      <div class="section-bridge-line"></div>
+      <div class="section-bridge-pill">Clinical provider authorization complete &nbsp;·&nbsp; Personal contact below is optional</div>
+      <div class="section-bridge-line"></div>
+    </div>
+
+    <!-- Section IV-B -->
+    <div class="section collateral" id="section-ivb" style="display:none;">
+      <div class="section-label">Section IV-B</div>
+      <div class="section-title" id="ivb-title">Personal Collateral Source</div>
+      <p style="font-size:13px;color:var(--gray-600);margin-bottom:1rem;line-height:1.6;">
+        Authorize Atef Shaikh, DO to communicate with a trusted personal contact — a partner, family member, or close friend.
+        This is a <strong>separate authorization</strong> with its own scope, independent from the clinical provider.
+      </p>
+      <div id="collateral-toggle-wrap">
+        <label class="collateral-toggle-row" for="collateral-toggle-cb">
+          <input type="checkbox" id="collateral-toggle-cb" onchange="toggleCollateral(this)">
+          <div class="ctrow-text">
+            <strong>Add a personal contact to this authorization</strong>
+            <small>Optional — expand to add a partner, family member, or close friend</small>
+          </div>
+        </label>
+      </div>
+      <div id="collateral-fields">
+        <label style="margin-top:.25rem;">Relationship to patient <span class="required-star">*</span></label>
+        <div class="role-grid" id="collateral-role-grid">
+          <div class="role-card" id="role-partner" onclick="selectRole('partner','role-partner')"><input type="radio" name="collateral-role" value="partner"><div class="role-card-icon">💑</div><div class="role-card-title">Partner / Spouse</div></div>
+          <div class="role-card" id="role-parent"  onclick="selectRole('parent','role-parent')"><input type="radio" name="collateral-role" value="parent"><div class="role-card-icon">👨‍👩‍👧</div><div class="role-card-title">Parent / Guardian</div></div>
+          <div class="role-card" id="role-sibling" onclick="selectRole('sibling','role-sibling')"><input type="radio" name="collateral-role" value="sibling"><div class="role-card-icon">🤝</div><div class="role-card-title">Sibling</div></div>
+          <div class="role-card" id="role-child"   onclick="selectRole('child','role-child')"><input type="radio" name="collateral-role" value="child"><div class="role-card-icon">🧒</div><div class="role-card-title">Adult Child</div></div>
+          <div class="role-card" id="role-friend"  onclick="selectRole('friend','role-friend')"><input type="radio" name="collateral-role" value="friend"><div class="role-card-icon">👥</div><div class="role-card-title">Close Friend</div></div>
+          <div class="role-card" id="role-other-role" onclick="selectRole('other_role','role-other-role')"><input type="radio" name="collateral-role" value="other_role"><div class="role-card-icon">✏️</div><div class="role-card-title">Other</div></div>
+        </div>
+        <div id="collateral-role-other-field" style="display:none;margin-top:.75rem;">
+          <label for="collateral-role-other-text">Describe relationship</label>
+          <input type="text" id="collateral-role-other-text" placeholder="e.g., Caregiver, Housemate, Sponsor…">
+        </div>
+        <div class="err-msg" id="err-collateral-role">Please select the relationship.</div>
+        <div class="field-row" style="margin-top:1.25rem;">
+          <div>
+            <label for="collateral-name">Full name <span class="required-star">*</span></label>
+            <input type="text" id="collateral-name" placeholder="First Last">
+            <div class="err-msg" id="err-collateral-name">Please enter the contact's full name.</div>
+          </div>
+          <div>
+            <label for="collateral-phone">Phone <span class="required-star">*</span></label>
+            <input type="tel" id="collateral-phone" placeholder="(xxx) xxx-xxxx">
+            <div class="err-msg" id="err-collateral-phone">Please enter a phone number.</div>
+          </div>
+        </div>
+        <div class="field-row">
+          <div><label for="collateral-email">Email <span class="opt">(optional)</span></label><input type="email" id="collateral-email" placeholder="name@example.com"></div>
+          <div><label for="collateral-address">Address <span class="opt">(optional)</span></label><input type="text" id="collateral-address" placeholder="Street, City, State, ZIP"></div>
+        </div>
+        <label style="margin-top:1.5rem;">What is this person authorized to do? <span class="required-star">*</span></label>
+        <p style="font-size:13px;color:var(--gray-600);margin-bottom:.6rem;">Select the scope of communication permitted with this contact:</p>
+        <div class="scope-grid" id="collateral-auth-grid">
+          <div class="scope-card" id="coll-provide"        onclick="selectCollateralAuth('provide','coll-provide')"><input type="radio" name="collateral-auth" value="provide"><div class="scope-card-title">Provide information only</div><div class="scope-card-desc">This person may share observations or history with Atef Shaikh, DO. No clinical information will be disclosed to them.</div></div>
+          <div class="scope-card" id="coll-receive-updates" onclick="selectCollateralAuth('receive_updates','coll-receive-updates')"><input type="radio" name="collateral-auth" value="receive_updates"><div class="scope-card-title">Receive updates only</div><div class="scope-card-desc">Atef Shaikh, DO may share general care updates, appointment information, and safety-related communications.</div></div>
+          <div class="scope-card" id="coll-receive-info"   onclick="selectCollateralAuth('receive_info','coll-receive-info')"><input type="radio" name="collateral-auth" value="receive_info"><div class="scope-card-title">Receives information only</div><div class="scope-card-desc">Atef Shaikh, DO may disclose clinical records, diagnoses, and detailed health information. They may not contribute information in return.</div></div>
+          <div class="scope-card" id="coll-both"           onclick="selectCollateralAuth('both','coll-both')"><input type="radio" name="collateral-auth" value="both"><div class="scope-card-title">Both — provide &amp; receive</div><div class="scope-card-desc">Two-way: this person may both contribute information and receive clinical updates and records.</div></div>
+        </div>
+        <div class="err-msg" id="err-collateral-auth">Please select the scope of authorization.</div>
+        <label style="margin-top:1.5rem;">Topics permitted <span class="opt">(optional — blank = all general care topics)</span></label>
+        <div class="check-group" style="margin-top:.5rem;">
+          <label class="check-item amber"><input type="checkbox" name="collateral-topics" value="appointments"><span>Appointment scheduling and attendance</span></label>
+          <label class="check-item amber"><input type="checkbox" name="collateral-topics" value="medications"><span>Medication names and general adherence (no dosing details)</span></label>
+          <label class="check-item amber"><input type="checkbox" name="collateral-topics" value="safety"><span>Safety concerns and crisis planning</span></label>
+          <label class="check-item amber"><input type="checkbox" name="collateral-topics" value="progress"><span>General treatment progress and participation</span></label>
+          <label class="check-item amber" id="coll-topic-other-item"><input type="checkbox" name="collateral-topics" value="other_topic"><span>Other (specify below)</span></label>
+        </div>
+        <div id="collateral-topic-other-field" style="display:none;margin-top:.75rem;">
+          <label for="collateral-topic-other-text">Specify other topics</label>
+          <textarea id="collateral-topic-other-text" placeholder="Describe additional topics…" style="min-height:60px;"></textarea>
+        </div>
+        <label for="collateral-limits" style="margin-top:1.25rem;">Special instructions or limits <span class="opt">(optional)</span></label>
+        <textarea id="collateral-limits" placeholder="e.g., Contact only in emergencies; do not share diagnosis; preferred language is Spanish…" style="min-height:70px;"></textarea>
+        <div class="notice-box amber" style="margin-top:1.25rem;">This authorization does not grant this contact decision-making authority over your care. Psychotherapy process notes will never be disclosed to a personal collateral source. You may revoke this authorization at any time in writing.</div>
+      </div>
+    </div>
+
+    <!-- Section V -->
+    <div class="section" id="section-v" style="display:none;">
+      <div class="section-label">Section V</div>
+      <div class="section-title">Duration of Authorization</div>
+      <p style="font-size:13px;color:var(--gray-600);margin-bottom:1rem;">This authorization is valid:</p>
+      <div class="check-group" id="duration-group">
+        <label class="check-item">
+          <input type="radio" name="duration" value="range">
+          <span style="width:100%">Specific date range:
+            <div class="field-row" style="margin-top:8px;" onclick="event.stopPropagation()">
+              <div><label style="margin-top:0;">From</label><input type="date" id="dur-from"></div>
+              <div><label style="margin-top:0;">To</label><input type="date" id="dur-to"></div>
+            </div>
+          </span>
+        </label>
+        <label class="check-item"><input type="radio" name="duration" value="all_time"><span>All past, present, and future periods</span></label>
+        <label class="check-item">
+          <input type="radio" name="duration" value="event">
+          <span style="width:100%">From date of signature until the following event:
+            <div style="margin-top:8px;" onclick="event.stopPropagation()">
+              <input type="text" id="dur-event-text" placeholder="e.g., end of active treatment">
+            </div>
+          </span>
+        </label>
+      </div>
+      <div class="err-msg" id="err-duration">Please select the duration of this authorization.</div>
+      <p style="font-size:13px;font-weight:500;color:var(--gray-600);margin-top:1.5rem;">To revoke this authorization, submit a written request to:</p>
+      <div class="prefilled-box" style="margin-top:.5rem;"><strong>Atef Shaikh, DO</strong> — Comprehensive Psychiatric Services<br>3100 Oak Road, Suite 270 &nbsp;&middot;&nbsp; Walnut Creek, CA 94596</div>
+      <div class="notice-box" style="margin-top:1.25rem;"><ul>
+        <li>If your information has already been shared before revocation, it may not be possible to cancel that disclosure.</li>
+        <li>Declining or revoking this authorization will not affect your ability to receive treatment or benefits.</li>
+        <li>You are not required to sign this form to receive treatment at this practice.</li>
+      </ul></div>
+    </div>
+
+    <!-- Section VI -->
+    <div class="section" id="section-vi" style="display:none;">
+      <div class="section-label">Section VI</div>
+      <div class="section-title">Patient Signature</div>
+      <div class="field-row">
+        <div>
+          <label for="print-name">Print full name <span class="required-star">*</span></label>
+          <input type="text" id="print-name" placeholder="As it appears on your ID">
+          <div class="err-msg" id="err-print-name">Please print your full name.</div>
+        </div>
+        <div>
+          <label for="sign-date">Date <span class="required-star">*</span></label>
+          <input type="date" id="sign-date">
+          <div class="err-msg" id="err-sign-date">Please enter the date.</div>
+        </div>
+      </div>
+      <label style="margin-top:1.25rem;">Signature <span class="required-star">*</span></label>
+      <div class="sig-area" id="sig-area">
+        <canvas id="sig-canvas" width="700" height="150"></canvas>
+        <p class="sig-hint">Draw your signature using your mouse or finger</p>
+        <div class="err-msg" id="err-signature" style="text-align:center;">Please draw your signature above.</div>
+        <div class="sig-controls"><button type="button" class="btn-clear" onclick="clearSignature()">Clear signature</button></div>
+      </div>
+      <div class="guardian-section">
+        <label class="guardian-toggle">
+          <input type="checkbox" id="guardian-toggle-cb" onchange="toggleGuardian(this)">
+          <span>This form is being completed by a parent, legal guardian, or authorized representative</span>
+        </label>
+        <div id="guardian-fields">
+          <label for="guardian-name" style="margin-top:1rem;">Representative's full name <span class="required-star">*</span></label>
+          <input type="text" id="guardian-name" placeholder="Full legal name">
+          <label style="margin-top:1rem;">Representative's signature</label>
+          <div class="sig-area"><canvas id="guardian-sig-canvas" width="700" height="130"></canvas><p class="sig-hint">Representative draws signature here</p><div class="sig-controls"><button type="button" class="btn-clear" onclick="clearGuardianSig()">Clear</button></div></div>
+          <label for="guardian-authority" style="margin-top:1rem;">Legal authority to sign <span class="required-star">*</span></label>
+          <textarea id="guardian-authority" placeholder="e.g., Parent of a minor, Healthcare power of attorney…"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="submit-row" id="submit-row" style="display:none;">
+      <button type="submit" class="btn-submit">Submit Authorization</button>
+      <button type="button" class="btn-print" onclick="window.print()">Print / Save as PDF</button>
+    </div>
+  </form>
+
+  <!-- ── Final step ── -->
+  <div class="final-step" id="final-step">
+    <div class="final-step-header">
+      <div class="final-step-icon">📬</div>
+      <div>
+        <h2>One last step — send your PDF</h2>
+        <p>Your authorization has been generated. You must now deliver it to Comprehensive Psychiatric Services.</p>
+      </div>
+    </div>
+    <div class="final-alert">
+      <strong>⚠️ Your authorization is not received until you complete this step.</strong>
+      Choose how you will send the downloaded PDF, then follow through — the form is not filed until it arrives.
+    </div>
+    <div class="final-options">
+      <label class="final-option" id="final-opt-email" for="final-radio-email">
+        <input type="radio" id="final-radio-email" name="final-send-method" value="email">
+        <div class="final-option-icon">📧</div>
+        <div class="final-option-title">Send by email</div>
+        <div class="final-option-detail">
+          Attach the downloaded PDF and email it to:<br>
+          <a href="mailto:contact@drshaikhdo.com">contact@drshaikhdo.com</a>
+        </div>
+      </label>
+      <label class="final-option" id="final-opt-myio" for="final-radio-myio">
+        <input type="radio" id="final-radio-myio" name="final-send-method" value="myio">
+        <div class="final-option-icon">🏥</div>
+        <div class="final-option-title">Upload via MYIO portal</div>
+        <div class="final-option-detail">Log in to the MYIO patient portal and upload the downloaded PDF through your secure account.</div>
+      </label>
+    </div>
+    <button type="button" class="btn-finish" id="btn-finish" disabled>I have chosen how to send my PDF →</button>
+  </div>
+
+  <div class="success-msg" id="success-msg">
+    <div class="check-circle">&#10003;</div>
+    <h2>You're all set</h2>
+    <p>Your authorization form has been downloaded. Please complete your chosen delivery step to finish the process.</p>
+    <div class="send-reminder" id="send-reminder"></div>
+  </div>
+
+</div>
+
+<script>
+  let currentTrack = null;
+
+  function selectTrack(track) {
+    currentTrack = track;
+    ['clinical','personal','both'].forEach(t =>
+      document.getElementById('track-card-'+t).classList.remove('sel-clinical','sel-personal','sel-both')
+    );
+    document.getElementById('track-card-'+track).classList.add('sel-'+track);
+    document.querySelector(`input[name="auth-track"][value="${track}"]`).checked = true;
+    clearErr('err-track', null);
+    hideBanner();
+
+    const isClinical = track==='clinical'||track==='both';
+    const isPersonal = track==='personal'||track==='both';
+
+    show('section-i',   true);
+    show('section-v',   true);
+    show('section-vi',  true);
+    show('submit-row',  true);
+    setTimeout(()=>setupCanvas('sig-canvas'), 50);
+
+    show('section-i-clinical', isClinical);
+    show('section-ii',  isClinical);
+    show('section-iii', isClinical);
+    show('section-iv',  isClinical);
+    show('section-bridge', track==='both');
+    show('section-ivb', isPersonal);
+
+    const toggleWrap = document.getElementById('collateral-toggle-wrap');
+    const collFields = document.getElementById('collateral-fields');
+    if (track==='personal') {
+      toggleWrap.style.display = 'none';
+      collFields.classList.add('visible');
+      document.getElementById('ivb-title').textContent = 'Personal Collateral Source';
+    } else if (track==='both') {
+      toggleWrap.style.display = '';
+      document.getElementById('collateral-toggle-cb').checked = false;
+      collFields.classList.remove('visible');
+      document.getElementById('ivb-title').textContent = 'Personal Collateral Source (Optional)';
+    }
+  }
+
+  function show(id, visible) {
+    const el = document.getElementById(id);
+    if (el) el.style.display = visible ? '' : 'none';
+  }
+
+  function selectAuthType(val, cardId) {
+    document.querySelectorAll('.auth-card').forEach(c=>c.classList.remove('selected'));
+    document.getElementById(cardId).classList.add('selected');
+    document.querySelector(`input[name="auth-type"][value="${val}"]`).checked = true;
+    clearGroupErr('err-auth-type','auth-type-grid');
+  }
+  function selectRole(val, cardId) {
+    document.querySelectorAll('.role-card').forEach(c=>c.classList.remove('selected'));
+    document.getElementById(cardId).classList.add('selected');
+    document.querySelector(`input[name="collateral-role"][value="${val}"]`).checked = true;
+    show('collateral-role-other-field', val==='other_role');
+    clearGroupErr('err-collateral-role','collateral-role-grid');
+  }
+  function selectCollateralAuth(val, cardId) {
+    document.querySelectorAll('.scope-card').forEach(c=>c.classList.remove('selected'));
+    document.getElementById(cardId).classList.add('selected');
+    document.querySelector(`input[name="collateral-auth"][value="${val}"]`).checked = true;
+    clearGroupErr('err-collateral-auth','collateral-auth-grid');
+  }
+  function toggleCollateral(cb) { document.getElementById('collateral-fields').classList.toggle('visible', cb.checked); }
+  function toggleGuardian(cb) {
+    document.getElementById('guardian-fields').classList.toggle('visible', cb.checked);
+    if (cb.checked) setTimeout(()=>setupCanvas('guardian-sig-canvas'), 50);
+  }
+
+  function setupCanvas(canvasId) {
+    const canvas = document.getElementById(canvasId); if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const dpr = window.devicePixelRatio||1;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width=(rect.width||700)*dpr; canvas.height=150*dpr; canvas.style.height='150px';
+    ctx.scale(dpr,dpr); ctx.strokeStyle='#2C2C2A'; ctx.lineWidth=1.8; ctx.lineCap='round'; ctx.lineJoin='round';
+    let drawing=false, lx=0, ly=0;
+    const pos=e=>{const r=canvas.getBoundingClientRect();const s=e.touches?.[0]||e;return[s.clientX-r.left,s.clientY-r.top];};
+    canvas.addEventListener('mousedown', e=>{drawing=true;[lx,ly]=pos(e);});
+    canvas.addEventListener('mousemove', e=>{if(!drawing)return;const[x,y]=pos(e);ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(x,y);ctx.stroke();[lx,ly]=[x,y];});
+    canvas.addEventListener('mouseup',    ()=>drawing=false);
+    canvas.addEventListener('mouseleave', ()=>drawing=false);
+    canvas.addEventListener('touchstart', e=>{e.preventDefault();drawing=true;[lx,ly]=pos(e);},{passive:false});
+    canvas.addEventListener('touchmove',  e=>{e.preventDefault();if(!drawing)return;const[x,y]=pos(e);ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(x,y);ctx.stroke();[lx,ly]=[x,y];},{passive:false});
+    canvas.addEventListener('touchend',   ()=>drawing=false);
+  }
+  const isBlank = c=>!c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(v=>v!==0);
+  function clearSignature()   {const c=document.getElementById('sig-canvas');        c.getContext('2d').clearRect(0,0,c.width,c.height);}
+  function clearGuardianSig() {const c=document.getElementById('guardian-sig-canvas');c.getContext('2d').clearRect(0,0,c.width,c.height);}
+
+  window.addEventListener('load', ()=>{ document.getElementById('sign-date').valueAsDate=new Date(); });
+
+  // Dynamic show/hide
+  document.querySelectorAll('input[name="disclose-scope"]').forEach(r=>
+    r.addEventListener('change',()=>{show('exclusions-panel',r.value==='partial');clearGroupErr('err-disclose-scope','disclose-scope-group');})
+  );
+  document.querySelectorAll('input[name="exclude"]').forEach(cb=>
+    cb.addEventListener('change',()=>show('exclude-other-field',!!document.querySelector('input[value="other_exclude"]:checked')))
+  );
+  document.querySelectorAll('.check-item').forEach(item=>
+    item.addEventListener('click',function(){
+      const radio=this.querySelector('input[type="radio"]');
+      if(radio){document.querySelectorAll(`input[name="${radio.name}"]`).forEach(r=>r.closest('.check-item')?.classList.remove('selected'));this.classList.add('selected');}
+    })
+  );
+  document.querySelectorAll('.check-item').forEach(item=>{
+    const cb=item.querySelector('input[type="checkbox"]');
+    if(cb) cb.addEventListener('change',()=>item.classList.toggle('selected',cb.checked));
+  });
+  document.querySelector('input[value="other_purpose"]').addEventListener('change',function(){show('purpose-other-field',this.checked);});
+  document.getElementById('coll-topic-other-item').querySelector('input').addEventListener('change',function(){show('collateral-topic-other-field',this.checked);});
+
+  // Live clear
+  document.getElementById('patient-name').addEventListener('input',  ()=>clearErr('err-patient-name','patient-name'));
+  document.getElementById('patient-dob').addEventListener('change',  ()=>clearErr('err-patient-dob','patient-dob'));
+  document.getElementById('recipient-name').addEventListener('input',()=>clearErr('err-recipient-name','recipient-name'));
+  document.getElementById('recipient-addr').addEventListener('input',()=>clearErr('err-recipient-addr','recipient-addr'));
+  document.getElementById('print-name').addEventListener('input',    ()=>clearErr('err-print-name','print-name'));
+  document.getElementById('sign-date').addEventListener('change',    ()=>clearErr('err-sign-date','sign-date'));
+  document.getElementById('collateral-name').addEventListener('input', ()=>clearErr('err-collateral-name','collateral-name'));
+  document.getElementById('collateral-phone').addEventListener('input',()=>clearErr('err-collateral-phone','collateral-phone'));
+  document.querySelectorAll('input[name="disclosure-form"]').forEach(r=>r.addEventListener('change',()=>clearGroupErr('err-disclosure-form','disclosure-form-group')));
+  document.querySelectorAll('input[name="purpose"]').forEach(r=>       r.addEventListener('change',()=>clearGroupErr('err-purpose','purpose-group')));
+  document.querySelectorAll('input[name="duration"]').forEach(r=>      r.addEventListener('change',()=>clearGroupErr('err-duration','duration-group')));
+
+  // Validation helpers
+  function showErr(id,inputId){document.getElementById(id)?.classList.add('visible');if(inputId)document.getElementById(inputId)?.classList.add('field-error');}
+  function clearErr(id,inputId){document.getElementById(id)?.classList.remove('visible');if(inputId)document.getElementById(inputId)?.classList.remove('field-error');}
+  function showGroupErr(errId,groupId){document.getElementById(errId)?.classList.add('visible');document.getElementById(groupId)?.classList.add('group-error');}
+  function clearGroupErr(errId,groupId){document.getElementById(errId)?.classList.remove('visible');document.getElementById(groupId)?.classList.remove('group-error');}
+  function hideBanner(){document.getElementById('error-banner').classList.remove('visible');}
+
+  // Final step
+  document.querySelectorAll('input[name="final-send-method"]').forEach(r=>r.addEventListener('change',()=>{
+    document.getElementById('final-opt-email').classList.toggle('selected',r.value==='email'&&r.checked);
+    document.getElementById('final-opt-myio').classList.toggle('selected', r.value==='myio'&&r.checked);
+    const btn=document.getElementById('btn-finish');
+    btn.disabled=false; btn.classList.add('enabled');
+  }));
+  document.getElementById('btn-finish').addEventListener('click',function(){
+    if(this.disabled) return;
+    const chosen=document.querySelector('input[name="final-send-method"]:checked')?.value;
+    const reminder = chosen==='email'
+      ? '📧 Email the PDF to <strong>contact@drshaikhdo.com</strong>'
+      : '🏥 Upload the PDF through the <strong>MYIO patient portal</strong>';
+    document.getElementById('send-reminder').innerHTML = reminder;
+    document.getElementById('final-step').style.display='none';
+    document.getElementById('success-msg').style.display='block';
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+
+  // Submit
+  document.getElementById('roi-form').addEventListener('submit', async function(e){
+    e.preventDefault();
+    let firstErrorEl=null, hasError=false, errorCount=0;
+
+    function flag(errId,inputId){
+      showErr(errId,inputId);
+      if(!firstErrorEl) firstErrorEl=document.getElementById(inputId)||document.getElementById(errId);
+      hasError=true; errorCount++;
+    }
+    function flagGroup(errId,groupId){
+      showGroupErr(errId,groupId);
+      if(!firstErrorEl) firstErrorEl=document.getElementById(groupId)||document.getElementById(errId);
+      hasError=true; errorCount++;
+    }
+
+    // Track
+    if(!currentTrack){ showGroupErr('err-track','track-cards'); if(!firstErrorEl) firstErrorEl=document.getElementById('track-cards'); hasError=true; errorCount++; }
+
+    // Section I
+    if(!document.getElementById('patient-name').value.trim()) flag('err-patient-name','patient-name');
+    if(!document.getElementById('patient-dob').value)         flag('err-patient-dob','patient-dob');
+
+    // Section I — clinical auth type
+    if(currentTrack==='clinical'||currentTrack==='both'){
+      if(!document.querySelector('input[name="auth-type"]:checked')) flagGroup('err-auth-type','auth-type-grid');
+    }
+
+    // Section II
+    if(currentTrack==='clinical'||currentTrack==='both'){
+      if(!document.querySelector('input[name="disclose-scope"]:checked'))  flagGroup('err-disclose-scope','disclose-scope-group');
+      if(!document.querySelector('input[name="disclosure-form"]:checked')) flagGroup('err-disclosure-form','disclosure-form-group');
+    }
+
+    // Section III
+    if(currentTrack==='clinical'||currentTrack==='both'){
+      if(!document.querySelector('input[name="purpose"]:checked')) flagGroup('err-purpose','purpose-group');
+    }
+
+    // Section IV
+    if(currentTrack==='clinical'||currentTrack==='both'){
+      if(!document.getElementById('recipient-name').value.trim()) flag('err-recipient-name','recipient-name');
+      if(!document.getElementById('recipient-addr').value.trim()) flag('err-recipient-addr','recipient-addr');
+    }
+
+    // Section IV-B
+    const collActive=currentTrack==='personal'||(currentTrack==='both'&&document.getElementById('collateral-toggle-cb').checked);
+    if(collActive){
+      if(!document.querySelector('input[name="collateral-role"]:checked'))  flagGroup('err-collateral-role','collateral-role-grid');
+      if(!document.getElementById('collateral-name').value.trim())          flag('err-collateral-name','collateral-name');
+      if(!document.getElementById('collateral-phone').value.trim())         flag('err-collateral-phone','collateral-phone');
+      if(!document.querySelector('input[name="collateral-auth"]:checked'))  flagGroup('err-collateral-auth','collateral-auth-grid');
+    }
+
+    // Section V
+    if(!document.querySelector('input[name="duration"]:checked')) flagGroup('err-duration','duration-group');
+
+    // Section VI
+    if(!document.getElementById('print-name').value.trim()) flag('err-print-name','print-name');
+    if(!document.getElementById('sign-date').value)         flag('err-sign-date','sign-date');
+    if(isBlank(document.getElementById('sig-canvas'))){
+      document.getElementById('sig-area').classList.add('field-error');
+      showErr('err-signature',null);
+      if(!firstErrorEl) firstErrorEl=document.getElementById('sig-area');
+      hasError=true; errorCount++;
+    }
+
+    if(hasError){
+      // Show banner
+      const banner=document.getElementById('error-banner');
+      document.getElementById('error-banner-text').textContent=
+        errorCount===1 ? 'One required field is missing. Please review the highlighted field below.'
+                       : `${errorCount} required fields are missing. Please review the highlighted fields below.`;
+      banner.classList.add('visible');
+      // Scroll — use setTimeout to let DOM reflow after error classes are applied
+      setTimeout(()=>{
+        const target = firstErrorEl;
+        if(target) target.scrollIntoView({behavior:'smooth',block:'center'});
+      }, 50);
+      return;
+    }
+
+    const btn=document.querySelector('.btn-submit');
+    btn.textContent='Submitting…'; btn.disabled=true;
+
+    // Collect values
+    const patientName=document.getElementById('patient-name').value.trim();
+    const patientDob=document.getElementById('patient-dob').value;
+    const durationVal=document.querySelector('input[name="duration"]:checked').value;
+    const durationText=durationVal==='range'
+      ?(document.getElementById('dur-from').value||'—')+' to '+(document.getElementById('dur-to').value||'—')
+      :durationVal==='all_time'?'All past, present, and future periods'
+      :'Until: '+document.getElementById('dur-event-text').value;
+    const printName=document.getElementById('print-name').value.trim();
+    const signDate=document.getElementById('sign-date').value;
+    const sigDataUrl=document.getElementById('sig-canvas').toDataURL('image/png');
+
+    function sec(title,body){return'<div style="margin-bottom:13px;padding:10px 13px;border:1px solid #ddd;border-radius:6px;"><div style="font-size:10px;letter-spacing:.08em;color:#0F6E56;text-transform:uppercase;margin-bottom:5px;font-weight:600;">'+title+'</div><div style="line-height:1.85;font-size:12px;">'+body+'</div></div>';}
+
+    let clinicalHTML='', collateralHTML='';
+    if(currentTrack==='clinical'||currentTrack==='both'){
+      const aType=document.querySelector('input[name="auth-type"]:checked').value;
+      const aLabel=aType==='exchange'?'Exchange of information (two-way)':'Disclosure only (one-way)';
+      const sVal=document.querySelector('input[name="disclose-scope"]:checked').value;
+      const sLabel=sVal==='full'?'Complete psychiatric/medical record':'Specific records — see exclusions';
+      const excl=[...document.querySelectorAll('input[name="exclude"]:checked')].map(c=>c.closest('.check-item').querySelector('span').textContent.trim()).join(', ')||'None';
+      const fmts=[...document.querySelectorAll('input[name="disclosure-form"]:checked')].map(c=>({electronic:'Electronic',hardcopy:'Hard copy',verbal:'Verbal'})[c.value]).join(', ');
+      const purps=[...document.querySelectorAll('input[name="purpose"]:checked')].map(c=>c.closest('.check-item').querySelector('span').textContent.trim()).join(', ');
+      const rN=document.getElementById('recipient-name').value.trim();
+      const rS=document.getElementById('recipient-specialty').value.trim()||'—';
+      const rO=document.getElementById('recipient-org').value.trim()||'—';
+      const rA=document.getElementById('recipient-addr').value.trim();
+      const rP=document.getElementById('recipient-phone').value.trim()||'—';
+      const rF=document.getElementById('recipient-fax').value.trim()||'—';
+      clinicalHTML=sec('Section I — Authorization Type','<b>Type:</b> '+aLabel)+sec('Section II — Health Information','<b>Scope:</b> '+sLabel+'<br><b>Exclusions:</b> '+excl+'<br><b>Format(s):</b> '+fmts)+sec('Section III — Purpose',purps)+sec('Section IV — Recipient Provider','<b>Name:</b> '+rN+' | <b>Specialty:</b> '+rS+'<br><b>Org:</b> '+rO+'<br><b>Address:</b> '+rA+'<br><b>Phone:</b> '+rP+' | <b>Fax:</b> '+rF);
+    }
+    if(collActive){
+      const cR=document.querySelector('input[name="collateral-role"]:checked')?.value||'';
+      const cRL=cR==='other_role'?document.getElementById('collateral-role-other-text').value.trim():(document.querySelector('#role-'+cR+' .role-card-title')?.textContent||cR);
+      const cN=document.getElementById('collateral-name').value.trim();
+      const cP=document.getElementById('collateral-phone').value.trim();
+      const cE=document.getElementById('collateral-email').value.trim()||'—';
+      const cAV=document.querySelector('input[name="collateral-auth"]:checked')?.value||'';
+      const cAM={provide:'Provide information only',receive_updates:'Receive updates only',receive_info:'Receives information only',both:'Both — provide & receive'};
+      const cT=[...document.querySelectorAll('input[name="collateral-topics"]:checked')].map(c=>c.closest('.check-item').querySelector('span').textContent.trim()).join(', ')||'All general care topics';
+      const cL=document.getElementById('collateral-limits').value.trim()||'None';
+      collateralHTML=sec('Section IV-B — Personal Collateral Source','<b>Relationship:</b> '+cRL+'<br><b>Name:</b> '+cN+' | <b>Phone:</b> '+cP+' | <b>Email:</b> '+cE+'<br><b>Scope:</b> '+(cAM[cAV]||cAV)+'<br><b>Topics:</b> '+cT+'<br><b>Limits:</b> '+cL);
+    }
+
+    const pdfDiv=document.createElement('div');
+    pdfDiv.style.cssText='font-family:Arial,sans-serif;font-size:12px;color:#111;padding:36px;max-width:680px;';
+    pdfDiv.innerHTML=
+      '<div style="text-align:center;border-bottom:2px solid #0F6E56;padding-bottom:14px;margin-bottom:20px;">'+
+        '<div style="font-size:18px;font-weight:700;margin-bottom:3px;">Comprehensive Psychiatric Services</div>'+
+        '<div style="font-size:11px;color:#555;margin-bottom:1px;">Atef Shaikh, DO</div>'+
+        '<div style="font-size:11px;color:#555;margin-bottom:14px;">3100 Oak Road, Suite 270 · Walnut Creek, CA 94596</div>'+
+        '<div style="font-size:10px;letter-spacing:.1em;color:#0F6E56;text-transform:uppercase;margin-bottom:5px;">HIPAA Compliant Authorization</div>'+
+        '<div style="font-size:19px;font-weight:700;">Release / Exchange of Information</div>'+
+        '<div style="font-size:11px;color:#666;margin-top:4px;">Submitted: '+new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})+'</div>'+
+      '</div>'+
+      sec('Patient Information','<b>Patient:</b> '+patientName+' | <b>DOB:</b> '+patientDob+'<br><b>Releasing Provider:</b> Atef Shaikh, DO — Comprehensive Psychiatric Services, Walnut Creek CA')+
+      clinicalHTML+collateralHTML+
+      sec('Section V — Duration','<b>Valid:</b> '+durationText)+
+      '<div style="margin-bottom:13px;padding:10px 13px;border:1px solid #ddd;border-radius:6px;">'+
+        '<div style="font-size:10px;letter-spacing:.08em;color:#0F6E56;text-transform:uppercase;margin-bottom:5px;font-weight:600;">Section VI — Patient Signature</div>'+
+        '<b>Printed Name:</b> '+printName+' &nbsp; <b>Date:</b> '+signDate+
+        '<div style="margin-top:8px;"><b>Signature:</b></div>'+
+        '<div style="border:1px solid #ccc;border-radius:6px;padding:5px;display:inline-block;margin-top:5px;"><img src="'+sigDataUrl+'" style="height:65px;display:block;"></div>'+
+      '</div>'+
+      '<div style="font-size:9px;color:#aaa;text-align:center;border-top:1px solid #eee;padding-top:10px;margin-top:12px;">Completed electronically — legally equivalent to a handwritten signature under ESIGN/UETA · To revoke: Comprehensive Psychiatric Services, 3100 Oak Road Suite 270, Walnut Creek CA 94596</div>';
+
+    document.body.appendChild(pdfDiv);
+    try{
+      await html2pdf().set({
+        margin:0,filename:'ROI_'+patientName.replace(/\s+/g,'_')+'_'+signDate+'.pdf',
+        image:{type:'jpeg',quality:.98},html2canvas:{scale:2},
+        jsPDF:{unit:'in',format:'letter',orientation:'portrait'}
+      }).from(pdfDiv).save();
+    }catch(err){console.error('PDF error:',err);}
+    document.body.removeChild(pdfDiv);
+
+    document.getElementById('roi-form').style.display='none';
+    document.getElementById('final-step').style.display='block';
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+</script>
+<script src="https://unpkg.com/html2pdf.js/dist/html2pdf.bundle.min.js"></script>
+</body>
+</html>
