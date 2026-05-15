@@ -114,6 +114,76 @@
   .divider-or::before,.divider-or::after { content:''; position:absolute; top:50%; width:44%; height:1px; background:var(--border); }
   .divider-or::before { left:0; } .divider-or::after { right:0; }
 
+  /* ── Duration redesign ── */
+  .dur-mode-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:1.25rem; }
+  @media(max-width:480px){ .dur-mode-grid { grid-template-columns:1fr; } }
+  .dur-mode-card {
+    border:2px solid var(--border); border-radius:10px; padding:14px 16px;
+    cursor:pointer; transition:all .15s; background:#FAFAF8; text-align:center;
+  }
+  .dur-mode-card:hover { border-color:var(--accent); background:var(--accent-light); }
+  .dur-mode-card.selected { border-color:var(--accent); background:var(--accent-light); }
+  .dur-mode-card input[type="radio"] { display:none; }
+  .dur-mode-card-icon { font-size:22px; margin-bottom:5px; }
+  .dur-mode-card-title { font-size:13px; font-weight:600; color:var(--gray-900); margin-bottom:3px; }
+  .dur-mode-card-hint { font-size:11.5px; color:var(--gray-600); line-height:1.45; }
+
+  /* Preset pills */
+  .duration-presets { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:1.1rem; }
+  .preset-btn {
+    font-family:'DM Sans',sans-serif; font-size:13px; font-weight:500;
+    color:var(--teal-600); background:#fff; border:1.5px solid var(--accent);
+    border-radius:20px; padding:7px 18px; cursor:pointer; transition:all .15s;
+  }
+  .preset-btn:hover { background:var(--accent-light); }
+  .preset-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+
+  /* Date summary banner — shown after a date is selected */
+  .dur-summary {
+    display:none;
+    align-items:center; gap:10px;
+    background:var(--accent-light); border:2px solid var(--accent);
+    border-radius:10px; padding:14px 18px; margin-bottom:1rem;
+  }
+  .dur-summary.visible { display:flex; }
+  .dur-summary-icon { font-size:22px; flex-shrink:0; }
+  .dur-summary-text { flex:1; }
+  .dur-summary-label { font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--teal-600); font-weight:600; margin-bottom:2px; }
+  .dur-summary-dates { font-size:17px; font-weight:600; color:var(--gray-900); line-height:1.3; }
+  .dur-summary-sub { font-size:12px; color:var(--teal-800); margin-top:2px; }
+
+  /* Date input panel */
+  .dur-date-panel { background:var(--bg); border-radius:10px; padding:1rem 1.25rem; margin-bottom:.75rem; }
+  .dur-date-panel label { margin-top:0; margin-bottom:4px; }
+  .dur-date-panel .field-row { margin-top:0; }
+
+  /* ── Revocation box — prominent ── */
+  .revocation-box {
+    background:#FFF7ED;
+    border:2px solid var(--amber-border);
+    border-radius:10px;
+    padding:16px 18px;
+    margin-top:1.25rem;
+    font-size:13.5px;
+    line-height:1.7;
+    color:#78350F;
+  }
+  .revocation-box .revocation-header {
+    display:flex; align-items:center; gap:8px;
+    font-size:14px; font-weight:600; color:#92400E;
+    margin-bottom:8px;
+  }
+  .revocation-box .revocation-header .revocation-icon { font-size:18px; }
+  .revocation-box ul { margin-left:1.3rem; margin-top:4px; }
+  .revocation-box li { margin-bottom:5px; }
+  .revocation-box .revocation-address {
+    display:inline-block; margin-top:8px;
+    background:#fff; border:1px solid var(--amber-border);
+    border-radius:7px; padding:8px 13px;
+    font-size:13px; font-weight:500; color:#78350F;
+    line-height:1.6;
+  }
+
   /* Signature */
   .sig-area { border:1px dashed var(--border); border-radius:10px; background:#FAFAF8; display:flex; flex-direction:column; align-items:center; padding:.5rem; margin-top:.5rem; }
   .sig-area canvas { border-radius:8px; cursor:crosshair; display:block; width:100%; height:150px; touch-action:none; }
@@ -210,7 +280,7 @@
     <p class="note">Fields marked <span class="required-star">*</span> are required. Only sections relevant to your selection will appear.</p>
   </header>
 
-  <!-- Error summary banner (shown on failed submit) -->
+  <!-- Error summary banner -->
   <div class="error-banner" id="error-banner">
     <span class="error-banner-icon">⚠️</span>
     <span id="error-banner-text">Some required fields are missing. Please review the highlighted fields below and try again.</span>
@@ -466,39 +536,97 @@
       </div>
     </div>
 
-    <!-- Section V -->
+    <!-- Section V — Duration -->
     <div class="section" id="section-v" style="display:none;">
       <div class="section-label">Section V</div>
       <div class="section-title">Duration of Authorization</div>
-      <p style="font-size:13px;color:var(--gray-600);margin-bottom:1rem;">This authorization is valid:</p>
-      <div class="check-group" id="duration-group">
-        <label class="check-item">
-          <input type="radio" name="duration" value="range">
-          <span style="width:100%">Specific date range:
-            <div class="field-row" style="margin-top:8px;" onclick="event.stopPropagation()">
-              <div><label style="margin-top:0;">From</label><input type="date" id="dur-from"></div>
-              <div><label style="margin-top:0;">To</label><input type="date" id="dur-to"></div>
-            </div>
-          </span>
-        </label>
-        <label class="check-item"><input type="radio" name="duration" value="all_time"><span>All past, present, and future periods</span></label>
-        <label class="check-item">
-          <input type="radio" name="duration" value="event">
-          <span style="width:100%">From date of signature until the following event:
-            <div style="margin-top:8px;" onclick="event.stopPropagation()">
-              <input type="text" id="dur-event-text" placeholder="e.g., end of active treatment">
-            </div>
-          </span>
-        </label>
+      <p style="font-size:13px;color:var(--gray-600);margin-bottom:1.1rem;">How long should this authorization remain valid? <strong>Select a type, then set your dates below.</strong></p>
+
+      <!-- Step 1: choose mode -->
+      <div class="dur-mode-grid" id="duration-group">
+        <div class="dur-mode-card" id="dur-card-range" onclick="selectDurMode('range')">
+          <input type="radio" name="duration" value="range" id="dur-radio-range">
+          <div class="dur-mode-card-icon">📅</div>
+          <div class="dur-mode-card-title">Specific date range</div>
+          <div class="dur-mode-card-hint">Choose a start and end date — expires automatically on the end date you set.</div>
+        </div>
+        <div class="dur-mode-card" id="dur-card-event" onclick="selectDurMode('event')">
+          <input type="radio" name="duration" value="event" id="dur-radio-event">
+          <div class="dur-mode-card-icon">🏁</div>
+          <div class="dur-mode-card-title">Until a specific event</div>
+          <div class="dur-mode-card-hint">Valid from signature date until a named event (e.g., end of treatment, discharge).</div>
+        </div>
       </div>
       <div class="err-msg" id="err-duration">Please select the duration of this authorization.</div>
-      <p style="font-size:13px;font-weight:500;color:var(--gray-600);margin-top:1.5rem;">To revoke this authorization, submit a written request to:</p>
-      <div class="prefilled-box" style="margin-top:.5rem;"><strong>Atef Shaikh, DO</strong> — Comprehensive Psychiatric Services<br>3100 Oak Road, Suite 270 &nbsp;&middot;&nbsp; Walnut Creek, CA 94596</div>
-      <div class="notice-box" style="margin-top:1.25rem;"><ul>
-        <li>If your information has already been shared before revocation, it may not be possible to cancel that disclosure.</li>
-        <li>Declining or revoking this authorization will not affect your ability to receive treatment or benefits.</li>
-        <li>You are not required to sign this form to receive treatment at this practice.</li>
-      </ul></div>
+
+      <!-- Step 2a: Date range panel -->
+      <div id="dur-range-section" style="display:none;">
+        <p style="font-size:13px;font-weight:500;color:var(--gray-600);margin-bottom:.65rem;">Quick-select a common length — or set the dates manually below:</p>
+        <div class="duration-presets">
+          <button type="button" class="preset-btn" data-months="3"  onclick="applyPreset(3)">3 months</button>
+          <button type="button" class="preset-btn" data-months="6"  onclick="applyPreset(6)">6 months</button>
+          <button type="button" class="preset-btn" data-months="12" onclick="applyPreset(12)">1 year</button>
+          <button type="button" class="preset-btn" data-months="24" onclick="applyPreset(24)">2 years</button>
+        </div>
+
+        <!-- Big readable summary — appears once dates are set -->
+        <div class="dur-summary" id="dur-summary">
+          <div class="dur-summary-icon">✅</div>
+          <div class="dur-summary-text">
+            <div class="dur-summary-label">Authorization valid</div>
+            <div class="dur-summary-dates" id="dur-summary-dates">—</div>
+            <div class="dur-summary-sub" id="dur-summary-sub"></div>
+          </div>
+        </div>
+
+        <!-- Always-visible, clearly labelled date inputs -->
+        <div class="dur-date-panel">
+          <div class="field-row">
+            <div>
+              <label for="dur-from" style="font-size:13px;font-weight:600;color:var(--gray-900);margin-bottom:5px;">
+                Start date <span class="required-star">*</span>
+              </label>
+              <input type="date" id="dur-from" oninput="updateDurSummary()" onchange="updateDurSummary()">
+            </div>
+            <div>
+              <label for="dur-to" style="font-size:13px;font-weight:600;color:var(--gray-900);margin-bottom:5px;">
+                Expiration date <span class="required-star">*</span>
+              </label>
+              <input type="date" id="dur-to" oninput="updateDurSummary()" onchange="updateDurSummary()">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2b: Event panel -->
+      <div id="dur-event-section" style="display:none;">
+        <div class="dur-date-panel">
+          <label for="dur-event-text" style="font-size:13px;font-weight:600;color:var(--gray-900);margin-bottom:5px;">
+            This authorization expires when: <span class="required-star">*</span>
+          </label>
+          <input type="text" id="dur-event-text" placeholder="e.g., end of active treatment, discharge from care, case closed">
+          <p style="font-size:12px;color:var(--gray-600);margin-top:6px;">Begins on the date signed and ends when the event above occurs.</p>
+        </div>
+      </div>
+
+      <!-- ── PROMINENT REVOCATION NOTICE ── -->
+      <div class="revocation-box" id="revocation-notice">
+        <div class="revocation-header">
+          <span class="revocation-icon">✍️</span>
+          <span>You may revoke this authorization at any time</span>
+        </div>
+        <p>This authorization remains in effect until the date or event above, <strong>or until you revoke it in writing — whichever comes first.</strong> Revoking does not affect disclosures already made.</p>
+        <ul>
+          <li>Revocation must be submitted in writing to the practice.</li>
+          <li>Disclosures made prior to revocation cannot be undone.</li>
+          <li>Declining or revoking this authorization will <strong>not</strong> affect your right to receive treatment or benefits.</li>
+          <li>You are <strong>not required</strong> to sign this form to receive treatment at this practice.</li>
+        </ul>
+        <div class="revocation-address">
+          To revoke, write to: <strong>Atef Shaikh, DO</strong> — Comprehensive Psychiatric Services<br>
+          3100 Oak Road, Suite 270 &nbsp;·&nbsp; Walnut Creek, CA 94596
+        </div>
+      </div>
     </div>
 
     <!-- Section VI -->
@@ -591,6 +719,97 @@
 <script>
   let currentTrack = null;
 
+  // ── Duration mode selector ──────────────────────────────────────────────────
+  function selectDurMode(mode) {
+    document.getElementById('dur-radio-'+mode).checked = true;
+    ['range','event'].forEach(m => {
+      document.getElementById('dur-card-'+m).classList.toggle('selected', m===mode);
+      document.getElementById('dur-'+m+'-section').style.display = m===mode ? '' : 'none';
+    });
+    clearGroupErr('err-duration','duration-group');
+  }
+
+  // ── Preset duration helper ──────────────────────────────────────────────────
+  function applyPreset(months) {
+    // Ensure range mode is selected
+    selectDurMode('range');
+
+    const today = new Date();
+    const end   = new Date(today);
+    end.setMonth(end.getMonth() + months);
+    const fmt = d => d.toISOString().split('T')[0];
+    document.getElementById('dur-from').value = fmt(today);
+    document.getElementById('dur-to').value   = fmt(end);
+
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    const clicked = document.querySelector(`.preset-btn[data-months="${months}"]`);
+    if (clicked) clicked.classList.add('active');
+
+    updateDurSummary();
+  }
+
+  // ── Date summary display ────────────────────────────────────────────────────
+  function updateDurSummary() {
+    const fromVal = document.getElementById('dur-from').value;
+    const toVal   = document.getElementById('dur-to').value;
+    const summary = document.getElementById('dur-summary');
+    const datesEl = document.getElementById('dur-summary-dates');
+    const subEl   = document.getElementById('dur-summary-sub');
+
+    // Clear active preset if dates were changed manually
+    if (fromVal || toVal) {
+      // Check if dates match any preset
+      const today = new Date(); today.setHours(0,0,0,0);
+      const fromDate = fromVal ? new Date(fromVal+'T00:00:00') : null;
+      let matchedPreset = false;
+      document.querySelectorAll('.preset-btn').forEach(b => {
+        const m = parseInt(b.dataset.months);
+        const expectedEnd = new Date(today); expectedEnd.setMonth(expectedEnd.getMonth()+m);
+        const fmt = d => d.toISOString().split('T')[0];
+        if (fromVal === fmt(today) && toVal === fmt(expectedEnd)) matchedPreset = true;
+      });
+      if (!matchedPreset) document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    }
+
+    if (fromVal && toVal) {
+      const fmt = d => new Date(d+'T00:00:00').toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+      const from = new Date(fromVal+'T00:00:00');
+      const to   = new Date(toVal+'T00:00:00');
+      const diffMs = to - from;
+      const diffDays = Math.round(diffMs / 86400000);
+
+      datesEl.textContent = fmt(fromVal) + '  →  ' + fmt(toVal);
+
+      let dur = '';
+      if (diffDays > 0) {
+        if (diffDays >= 365) {
+          const yrs = (diffDays/365).toFixed(1).replace(/\.0$/,'');
+          dur = yrs + ' year' + (parseFloat(yrs)!==1?'s':'');
+        } else if (diffDays >= 30) {
+          const mos = Math.round(diffDays/30.44);
+          dur = mos + ' month' + (mos!==1?'s':'');
+        } else {
+          dur = diffDays + ' day' + (diffDays!==1?'s':'');
+        }
+        subEl.textContent = 'Duration: ' + dur + ' — expires automatically on the end date.';
+      } else if (diffDays <= 0) {
+        subEl.textContent = '⚠️ Expiration date must be after start date.';
+      }
+      summary.classList.add('visible');
+    } else {
+      summary.classList.remove('visible');
+    }
+  }
+
+  // Clear preset highlight when user manually edits dates
+  ['dur-from','dur-to'].forEach(id => {
+    document.addEventListener('DOMContentLoaded', () => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('change', updateDurSummary);
+    });
+  });
+
+  // ── Track selector ──────────────────────────────────────────────────────────
   function selectTrack(track) {
     currentTrack = track;
     ['clinical','personal','both'].forEach(t =>
@@ -811,13 +1030,11 @@
     }
 
     if(hasError){
-      // Show banner
       const banner=document.getElementById('error-banner');
       document.getElementById('error-banner-text').textContent=
         errorCount===1 ? 'One required field is missing. Please review the highlighted field below.'
                        : `${errorCount} required fields are missing. Please review the highlighted fields below.`;
       banner.classList.add('visible');
-      // Scroll — use setTimeout to let DOM reflow after error classes are applied
       setTimeout(()=>{
         const target = firstErrorEl;
         if(target) target.scrollIntoView({behavior:'smooth',block:'center'});
@@ -833,9 +1050,13 @@
     const patientDob=document.getElementById('patient-dob').value;
     const durationVal=document.querySelector('input[name="duration"]:checked').value;
     const durationText=durationVal==='range'
-      ?(document.getElementById('dur-from').value||'—')+' to '+(document.getElementById('dur-to').value||'—')
-      :durationVal==='all_time'?'All past, present, and future periods'
-      :'Until: '+document.getElementById('dur-event-text').value;
+      ? (()=>{
+          const fv=document.getElementById('dur-from').value;
+          const tv=document.getElementById('dur-to').value;
+          const fmt=d=>new Date(d+'T00:00:00').toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+          return (fv?fmt(fv):'—') + ' through ' + (tv?fmt(tv):'—');
+        })()
+      : 'Until: '+(document.getElementById('dur-event-text').value||'—');
     const printName=document.getElementById('print-name').value.trim();
     const signDate=document.getElementById('sign-date').value;
     const sigDataUrl=document.getElementById('sig-canvas').toDataURL('image/png');
@@ -872,6 +1093,26 @@
       collateralHTML=sec('Section IV-B — Personal Collateral Source','<b>Relationship:</b> '+cRL+'<br><b>Name:</b> '+cN+' | <b>Phone:</b> '+cP+' | <b>Email:</b> '+cE+'<br><b>Scope:</b> '+(cAM[cAV]||cAV)+'<br><b>Topics:</b> '+cT+'<br><b>Limits:</b> '+cL);
     }
 
+    // ── REVOCATION NOTICE FOR PDF ────────────────────────────────────────────
+    const revocationPdfHTML = `
+      <div style="margin-bottom:13px;padding:14px 16px;border:2px solid #FCD34D;border-radius:8px;background:#FFF7ED;">
+        <div style="font-size:11px;letter-spacing:.08em;color:#B45309;text-transform:uppercase;margin-bottom:6px;font-weight:700;">
+          ✍️ Right to Revoke — Important Notice
+        </div>
+        <div style="font-size:12px;line-height:1.85;color:#78350F;">
+          <b>You may revoke this authorization at any time by submitting a written request.</b>
+          This authorization remains in effect until the expiration date/event above or until revoked in writing — whichever comes first.
+          <ul style="margin:6px 0 6px 1.2rem;padding:0;">
+            <li>Disclosures made prior to revocation cannot be undone.</li>
+            <li>Revoking or declining this authorization will not affect your right to receive treatment or benefits.</li>
+            <li>You were not required to sign this form to receive treatment.</li>
+          </ul>
+          <b>To revoke, write to:</b><br>
+          Atef Shaikh, DO — Comprehensive Psychiatric Services<br>
+          3100 Oak Road, Suite 270 · Walnut Creek, CA 94596
+        </div>
+      </div>`;
+
     const pdfDiv=document.createElement('div');
     pdfDiv.style.cssText='font-family:Arial,sans-serif;font-size:12px;color:#111;padding:36px;max-width:680px;';
     pdfDiv.innerHTML=
@@ -886,6 +1127,7 @@
       sec('Patient Information','<b>Patient:</b> '+patientName+' | <b>DOB:</b> '+patientDob+'<br><b>Releasing Provider:</b> Atef Shaikh, DO — Comprehensive Psychiatric Services, Walnut Creek CA')+
       clinicalHTML+collateralHTML+
       sec('Section V — Duration','<b>Valid:</b> '+durationText)+
+      revocationPdfHTML+
       '<div style="margin-bottom:13px;padding:10px 13px;border:1px solid #ddd;border-radius:6px;">'+
         '<div style="font-size:10px;letter-spacing:.08em;color:#0F6E56;text-transform:uppercase;margin-bottom:5px;font-weight:600;">Section VI — Patient Signature</div>'+
         '<b>Printed Name:</b> '+printName+' &nbsp; <b>Date:</b> '+signDate+
