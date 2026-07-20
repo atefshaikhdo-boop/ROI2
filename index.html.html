@@ -82,6 +82,7 @@
   .check-item input { width:17px; height:17px; accent-color:var(--accent); margin-top:2px; flex-shrink:0; cursor:pointer; }
   .check-item.amber input { accent-color:var(--amber); }
   .check-item span { font-size:14px; color:var(--gray-900); line-height:1.5; cursor:pointer; }
+  .check-item small.check-item-hint { display:block; font-size:12px; color:var(--gray-600); font-weight:300; margin-top:2px; }
 
   /* Auth type cards */
   .two-col-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:.5rem; }
@@ -395,14 +396,35 @@
         <div><label style="margin-top:0;">From</label><input type="date" id="records-from"></div>
         <div><label style="margin-top:0;">Through</label><input type="date" id="records-to"></div>
       </div>
-      <label style="margin-top:1.5rem;">Format of disclosure <span class="required-star">*</span></label>
-      <p style="font-size:13px;color:var(--gray-600);margin-bottom:.6rem;">Select all that apply — you may choose more than one.</p>
+      <label style="margin-top:1.5rem;">How may this information be sent or discussed? <span class="required-star">*</span></label>
+      <p style="font-size:13px;color:var(--gray-600);margin-bottom:.6rem;">Check every method you're comfortable with — you may select as many as you like. Only the methods you check will be used.</p>
       <div class="check-group" id="disclosure-form-group">
-        <label class="check-item"><input type="checkbox" name="disclosure-form" value="electronic"><span><strong>Electronic</strong> — secure fax, EHR portal, or encrypted email</span></label>
-        <label class="check-item"><input type="checkbox" name="disclosure-form" value="hardcopy"><span><strong>Hard copy / paper</strong> — mailed or handed directly to recipient</span></label>
-        <label class="check-item"><input type="checkbox" name="disclosure-form" value="verbal"><span><strong>Verbal</strong> — telephone consultation or in-person discussion</span></label>
+        <label class="check-item">
+          <input type="checkbox" name="disclosure-form" value="email">
+          <span><strong>Email</strong></span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" name="disclosure-form" value="fax">
+          <span><strong>Fax</strong></span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" name="disclosure-form" value="portal">
+          <span><strong>Secure patient portal</strong></span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" name="disclosure-form" value="mail">
+          <span><strong>Mail</strong></span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" name="disclosure-form" value="hand_delivered">
+          <span><strong>Hand-delivered</strong></span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" name="disclosure-form" value="verbal">
+          <span><strong>Verbal</strong></span>
+        </label>
       </div>
-      <div class="err-msg" id="err-disclosure-form">Please select at least one format for disclosure.</div>
+      <div class="err-msg" id="err-disclosure-form">Please select at least one method — check every method you're okay with.</div>
     </div>
 
     <!-- Section III -->
@@ -518,19 +540,7 @@
           <div class="scope-card" id="coll-both"           onclick="selectCollateralAuth('both','coll-both')"><input type="radio" name="collateral-auth" value="both"><div class="scope-card-title">Both — provide &amp; receive</div><div class="scope-card-desc">Two-way: this person may both contribute information and receive clinical updates and records.</div></div>
         </div>
         <div class="err-msg" id="err-collateral-auth">Please select the scope of authorization.</div>
-        <label style="margin-top:1.5rem;">Topics permitted <span class="opt">(optional — blank = all general care topics)</span></label>
-        <div class="check-group" style="margin-top:.5rem;">
-          <label class="check-item amber"><input type="checkbox" name="collateral-topics" value="appointments"><span>Appointment scheduling and attendance</span></label>
-          <label class="check-item amber"><input type="checkbox" name="collateral-topics" value="medications"><span>Medication names and general adherence (no dosing details)</span></label>
-          <label class="check-item amber"><input type="checkbox" name="collateral-topics" value="safety"><span>Safety concerns and crisis planning</span></label>
-          <label class="check-item amber"><input type="checkbox" name="collateral-topics" value="progress"><span>General treatment progress and participation</span></label>
-          <label class="check-item amber" id="coll-topic-other-item"><input type="checkbox" name="collateral-topics" value="other_topic"><span>Other (specify below)</span></label>
-        </div>
-        <div id="collateral-topic-other-field" style="display:none;margin-top:.75rem;">
-          <label for="collateral-topic-other-text">Specify other topics</label>
-          <textarea id="collateral-topic-other-text" placeholder="Describe additional topics…" style="min-height:60px;"></textarea>
-        </div>
-        <label for="collateral-limits" style="margin-top:1.25rem;">Special instructions or limits <span class="opt">(optional)</span></label>
+        <label for="collateral-limits" style="margin-top:1.5rem;">Special instructions or limits <span class="opt">(optional)</span></label>
         <textarea id="collateral-limits" placeholder="e.g., Contact only in emergencies; do not share diagnosis; preferred language is Spanish…" style="min-height:70px;"></textarea>
         <div class="notice-box amber" style="margin-top:1.25rem;">This authorization does not grant this contact decision-making authority over your care. Psychotherapy process notes will never be disclosed to a personal collateral source. You may revoke this authorization at any time in writing.</div>
       </div>
@@ -921,7 +931,6 @@
     if(cb) cb.addEventListener('change',()=>item.classList.toggle('selected',cb.checked));
   });
   document.querySelector('input[value="other_purpose"]').addEventListener('change',function(){show('purpose-other-field',this.checked);});
-  document.getElementById('coll-topic-other-item').querySelector('input').addEventListener('change',function(){show('collateral-topic-other-field',this.checked);});
 
   // Live clear
   document.getElementById('patient-name').addEventListener('input',  ()=>clearErr('err-patient-name','patient-name'));
@@ -1070,7 +1079,8 @@
       const sVal=document.querySelector('input[name="disclose-scope"]:checked').value;
       const sLabel=sVal==='full'?'Complete psychiatric/medical record':'Specific records — see exclusions';
       const excl=[...document.querySelectorAll('input[name="exclude"]:checked')].map(c=>c.closest('.check-item').querySelector('span').textContent.trim()).join(', ')||'None';
-      const fmts=[...document.querySelectorAll('input[name="disclosure-form"]:checked')].map(c=>({electronic:'Electronic',hardcopy:'Hard copy',verbal:'Verbal'})[c.value]).join(', ');
+      const fmtLabels={email:'Email',fax:'Fax',portal:'Secure patient portal',mail:'Mail',hand_delivered:'Hand-delivered',verbal:'Verbal'};
+      const fmts=[...document.querySelectorAll('input[name="disclosure-form"]:checked')].map(c=>fmtLabels[c.value]||c.value).join(', ');
       const purps=[...document.querySelectorAll('input[name="purpose"]:checked')].map(c=>c.closest('.check-item').querySelector('span').textContent.trim()).join(', ');
       const rN=document.getElementById('recipient-name').value.trim();
       const rS=document.getElementById('recipient-specialty').value.trim()||'—';
@@ -1078,7 +1088,7 @@
       const rA=document.getElementById('recipient-addr').value.trim();
       const rP=document.getElementById('recipient-phone').value.trim()||'—';
       const rF=document.getElementById('recipient-fax').value.trim()||'—';
-      clinicalHTML=sec('Section I — Authorization Type','<b>Type:</b> '+aLabel)+sec('Section II — Health Information','<b>Scope:</b> '+sLabel+'<br><b>Exclusions:</b> '+excl+'<br><b>Format(s):</b> '+fmts)+sec('Section III — Purpose',purps)+sec('Section IV — Recipient Provider','<b>Name:</b> '+rN+' | <b>Specialty:</b> '+rS+'<br><b>Org:</b> '+rO+'<br><b>Address:</b> '+rA+'<br><b>Phone:</b> '+rP+' | <b>Fax:</b> '+rF);
+      clinicalHTML=sec('Section I — Authorization Type','<b>Type:</b> '+aLabel)+sec('Section II — Health Information','<b>Scope:</b> '+sLabel+'<br><b>Exclusions:</b> '+excl+'<br><b>Approved method(s) of disclosure:</b> '+fmts)+sec('Section III — Purpose',purps)+sec('Section IV — Recipient Provider','<b>Name:</b> '+rN+' | <b>Specialty:</b> '+rS+'<br><b>Org:</b> '+rO+'<br><b>Address:</b> '+rA+'<br><b>Phone:</b> '+rP+' | <b>Fax:</b> '+rF);
     }
     if(collActive){
       const cR=document.querySelector('input[name="collateral-role"]:checked')?.value||'';
@@ -1088,9 +1098,8 @@
       const cE=document.getElementById('collateral-email').value.trim()||'—';
       const cAV=document.querySelector('input[name="collateral-auth"]:checked')?.value||'';
       const cAM={provide:'Provide information only',receive_updates:'Receive updates only',receive_info:'Receives information only',both:'Both — provide & receive'};
-      const cT=[...document.querySelectorAll('input[name="collateral-topics"]:checked')].map(c=>c.closest('.check-item').querySelector('span').textContent.trim()).join(', ')||'All general care topics';
       const cL=document.getElementById('collateral-limits').value.trim()||'None';
-      collateralHTML=sec('Section IV-B — Personal Collateral Source','<b>Relationship:</b> '+cRL+'<br><b>Name:</b> '+cN+' | <b>Phone:</b> '+cP+' | <b>Email:</b> '+cE+'<br><b>Scope:</b> '+(cAM[cAV]||cAV)+'<br><b>Topics:</b> '+cT+'<br><b>Limits:</b> '+cL);
+      collateralHTML=sec('Section IV-B — Personal Collateral Source','<b>Relationship:</b> '+cRL+'<br><b>Name:</b> '+cN+' | <b>Phone:</b> '+cP+' | <b>Email:</b> '+cE+'<br><b>Scope:</b> '+(cAM[cAV]||cAV)+'<br><b>Limits:</b> '+cL);
     }
 
     // ── REVOCATION NOTICE FOR PDF ────────────────────────────────────────────
